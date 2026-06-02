@@ -88,7 +88,7 @@ document.addEventListener("DOMContentLoaded", () => {
         // Open Modal
         shareBtn.addEventListener('click', () => {
             // Load QR Code dynamically (API returns black/dark-green code on white BG)
-            if (qrCodeImage && !qrCodeImage.src) {
+            if (qrCodeImage && !qrCodeImage.getAttribute('src')) {
                 qrCodeImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&color=141914&data=${encodeURIComponent(currentUrl)}`;
             }
             shareModal.classList.add('active');

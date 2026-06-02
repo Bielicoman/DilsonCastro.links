@@ -150,7 +150,7 @@ body {
 .hero-image.side-left {
     z-index: 2;
     height: 90%;
-    transform: translateX(-110px) translateY(12px) scale(0.82) rotate(-5deg);
+    transform: translateX(-140px) translateY(12px) scale(0.8) rotate(-4deg);
     opacity: 0.85;
     filter: drop-shadow(0 4px 10px rgba(0,0,0,0.35)) brightness(0.85);
 }
@@ -158,27 +158,31 @@ body {
 .hero-image.side-right {
     z-index: 2;
     height: 90%;
-    transform: translateX(110px) translateY(12px) scale(0.82) rotate(5deg);
+    transform: translateX(140px) translateY(12px) scale(0.8) rotate(4deg);
     opacity: 0.85;
     filter: drop-shadow(0 4px 10px rgba(0,0,0,0.35)) brightness(0.85);
 }
 
-/* Hover effects */
-.hero-container:hover .hero-image.side-left {
-    transform: translateX(-145px) translateY(6px) scale(0.88) rotate(-8deg);
-    opacity: 0.95;
-    filter: drop-shadow(0 8px 18px rgba(0,0,0,0.45)) brightness(0.95);
+/* Hover effects - Desktop only */
+@media (hover: hover) {
+    .hero-container:hover .hero-image.side-left {
+        transform: translateX(-175px) translateY(6px) scale(0.85) rotate(-6deg);
+        opacity: 0.95;
+        filter: drop-shadow(0 8px 18px rgba(0,0,0,0.45)) brightness(0.95);
+    }
+    
+    .hero-container:hover .hero-image.side-right {
+        transform: translateX(175px) translateY(6px) scale(0.85) rotate(6deg);
+        opacity: 0.95;
+        filter: drop-shadow(0 8px 18px rgba(0,0,0,0.45)) brightness(0.95);
+    }
+    
+    .hero-container:hover .hero-image.center-main {
+        transform: scale(1.04);
+    }
 }
 
-.hero-container:hover .hero-image.side-right {
-    transform: translateX(145px) translateY(6px) scale(0.88) rotate(8deg);
-    opacity: 0.95;
-    filter: drop-shadow(0 8px 18px rgba(0,0,0,0.45)) brightness(0.95);
-}
 
-.hero-container:hover .hero-image.center-main {
-    transform: scale(1.04);
-}
 
 .glow-effect {
     position: absolute;
