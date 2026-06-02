@@ -263,23 +263,26 @@ body {
 
 .secondary-btn {
     margin-top: 10px;
-    background: transparent;
-    border: none;
-    font-size: 0.9rem;
+    background: rgba(0, 0, 0, 0.15); /* Recessed look */
+    border: 1px dashed rgba(255, 255, 255, 0.15);
+    font-size: 0.95rem;
     color: var(--text-secondary);
-    padding: 10px;
+    padding: 16px 24px;
     justify-content: center;
-}
-.secondary-btn:hover {
-    background: transparent;
-    color: var(--text-primary);
-    transform: none;
     box-shadow: none;
 }
-.secondary-btn i {
+.secondary-btn:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: var(--text-primary);
+    transform: translateY(-3px) scale(1.01);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+.secondary-btn i, .secondary-btn svg {
     position: static;
-    margin-right: 8px;
-    font-size: 1rem;
+    left: auto;
+    margin-right: 12px;
+    font-size: 1.1rem;
 }
 
 /* Footer */
