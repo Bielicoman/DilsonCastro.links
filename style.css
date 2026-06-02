@@ -321,6 +321,45 @@ body {
     transform: translateY(-2px);
 }
 
+/* Floating Audio Button */
+.floating-audio-btn {
+    position: fixed;
+    bottom: 30px;
+    left: 30px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    color: var(--text-primary);
+    font-size: 1.2rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    z-index: 100;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.floating-audio-btn.playing {
+    color: var(--accent);
+    border-color: rgba(220, 180, 80, 0.5);
+    box-shadow: 0 15px 35px rgba(220, 180, 80, 0.3);
+    animation: pulseAudioGlow 2s infinite alternate;
+}
+
+@keyframes pulseAudioGlow {
+    0% { box-shadow: 0 10px 25px rgba(220, 180, 80, 0.2); }
+    100% { box-shadow: 0 15px 40px rgba(220, 180, 80, 0.5); }
+}
+
+.floating-audio-btn:hover {
+    transform: translateY(-8px) scale(1.08);
+}
+
 /* Responsive */
 @media (max-width: 480px) {
     .glass-container {
@@ -367,5 +406,13 @@ body {
         right: 20px;
         width: 54px;
         height: 54px;
+    }
+    
+    .floating-audio-btn {
+        bottom: 20px;
+        left: 20px;
+        width: 54px;
+        height: 54px;
+        font-size: 1.1rem;
     }
 }

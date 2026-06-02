@@ -97,4 +97,51 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
     }
+
+    // Audio Fade Logic
+    const audioToggleBtn = document.getElementById('audio-toggle-btn');
+    const bgAudio = document.getElementById('bg-audio');
+    
+    if (audioToggleBtn && bgAudio) {
+        let isPlaying = false;
+        let fadeInterval;
+
+        const fadeAudio = (targetVolume, duration = 1500) => {
+            clearInterval(fadeInterval);
+            const steps = 30;
+            const stepTime = duration / steps;
+            const volumeStep = (targetVolume - bgAudio.volume) / steps;
+
+            fadeInterval = setInterval(() => {
+                let newVolume = bgAudio.volume + volumeStep;
+                
+                // Tratar limites para não exceder
+                if ((volumeStep > 0 && newVolume >= targetVolume) || (volumeStep < 0 && newVolume <= targetVolume)) {
+                    bgAudio.volume = targetVolume;
+                    clearInterval(fadeInterval);
+                    if (targetVolume === 0) {
+                        bgAudio.pause();
+                    }
+                } else {
+                    // Evitar valores fora do range
+                    bgAudio.volume = Math.max(0, Math.min(1, newVolume));
+                }
+            }, stepTime);
+        };
+
+        audioToggleBtn.addEventListener('click', () => {
+            isPlaying = !isPlaying;
+            if (isPlaying) {
+                audioToggleBtn.innerHTML = '<i class="fas fa-volume-high"></i>';
+                audioToggleBtn.classList.add('playing');
+                bgAudio.volume = 0; // Começa no 0
+                bgAudio.play().catch(e => console.log('Autoplay block:', e));
+                fadeAudio(0.5, 2000); // Fade in até 50% de volume em 2 segundos
+            } else {
+                audioToggleBtn.innerHTML = '<i class="fas fa-volume-xmark"></i>';
+                audioToggleBtn.classList.remove('playing');
+                fadeAudio(0, 1500); // Fade out suavemente em 1.5 segundos
+            }
+        });
+    }
 });
