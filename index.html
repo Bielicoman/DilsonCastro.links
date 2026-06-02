@@ -119,6 +119,33 @@
         <i class="fas fa-volume-xmark"></i>
     </button>
 
+    <!-- Share Modal -->
+    <div id="share-modal" class="share-modal">
+        <div class="share-modal-content">
+            <button id="close-modal-btn" class="close-modal-btn" aria-label="Fechar compartilhamento">&times;</button>
+            <h3>Compartilhar Página</h3>
+            <p class="share-instructions">Escaneie o QR Code abaixo para abrir o site instantaneamente no seu celular.</p>
+            
+            <div class="qr-code-wrapper">
+                <div class="qr-code-glow"></div>
+                <div class="qr-code-container">
+                    <img id="qr-code-image" class="qr-code-image" src="" alt="QR Code para compartilhar">
+                </div>
+            </div>
+            
+            <div class="share-options">
+                <button id="copy-link-btn" class="modal-btn">
+                    <i class="far fa-copy"></i>
+                    <span>Copiar Link</span>
+                </button>
+                <button id="native-share-btn" class="modal-btn">
+                    <i class="fas fa-share-nodes"></i>
+                    <span>Mais Opções</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script src="script.js"></script>
 </body>
 </html>

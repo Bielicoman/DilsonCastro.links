@@ -70,32 +70,97 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Share Button Logic (Web Share API)
+    // Share Modal and QR Code Logic
     const shareBtn = document.getElementById('share-btn');
-    if (shareBtn) {
-        shareBtn.addEventListener('click', async () => {
-            const shareData = {
-                title: 'Dilson Castro - Cantor e Ministro de Louvor',
-                text: 'Acesse todos os links, músicas e contato do cantor e ministro de louvor Dilson Castro.',
-                url: window.location.href
-            };
+    const shareModal = document.getElementById('share-modal');
+    const closeModalBtn = document.getElementById('close-modal-btn');
+    const copyLinkBtn = document.getElementById('copy-link-btn');
+    const nativeShareBtn = document.getElementById('native-share-btn');
+    const qrCodeImage = document.getElementById('qr-code-image');
 
-            if (navigator.share) {
+    // Get the deployment URL for QR Code & Clipboard copy
+    let currentUrl = window.location.href;
+    if (currentUrl.startsWith('file:') || currentUrl.includes('localhost') || currentUrl.includes('127.0.0.1')) {
+        currentUrl = 'https://bielicoman.github.io/DilsonCastro.links/';
+    }
+
+    if (shareBtn && shareModal) {
+        // Open Modal
+        shareBtn.addEventListener('click', () => {
+            // Load QR Code dynamically (API returns black/dark-green code on white BG)
+            if (qrCodeImage && !qrCodeImage.src) {
+                qrCodeImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&color=141914&data=${encodeURIComponent(currentUrl)}`;
+            }
+            shareModal.classList.add('active');
+        });
+
+        // Close Modal
+        const closeModal = () => {
+            shareModal.classList.remove('active');
+        };
+
+        if (closeModalBtn) {
+            closeModalBtn.addEventListener('click', closeModal);
+        }
+
+        // Close on clicking outside the modal content
+        shareModal.addEventListener('click', (e) => {
+            if (e.target === shareModal) {
+                closeModal();
+            }
+        });
+
+        // Close on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && shareModal.classList.contains('active')) {
+                closeModal();
+            }
+        });
+
+        // Copy Link to Clipboard with visual feedback
+        if (copyLinkBtn) {
+            copyLinkBtn.addEventListener('click', async () => {
                 try {
-                    await navigator.share(shareData);
-                } catch (err) {
-                    console.log('Compartilhamento cancelado ou falhou:', err);
-                }
-            } else {
-                // Fallback: Copy to clipboard if Web Share is not supported
-                try {
-                    await navigator.clipboard.writeText(shareData.url);
-                    alert('Link copiado para a área de transferência!');
+                    await navigator.clipboard.writeText(currentUrl);
+                    
+                    // Style button to show success
+                    copyLinkBtn.classList.add('copied');
+                    copyLinkBtn.innerHTML = '<i class="fas fa-check"></i> <span>Copiado!</span>';
+                    
+                    // Reset button after 2 seconds
+                    setTimeout(() => {
+                        copyLinkBtn.classList.remove('copied');
+                        copyLinkBtn.innerHTML = '<i class="far fa-copy"></i> <span>Copiar Link</span>';
+                    }, 2000);
                 } catch (err) {
                     console.error('Falha ao copiar:', err);
                 }
-            }
-        });
+            });
+        }
+
+        // Native Share (as fallback/secondary option)
+        if (nativeShareBtn) {
+            nativeShareBtn.addEventListener('click', async () => {
+                const shareData = {
+                    title: 'Dilson Castro - Cantor e Ministro de Louvor',
+                    text: 'Acesse todos os links, músicas e contato do cantor e ministro de louvor Dilson Castro.',
+                    url: currentUrl
+                };
+
+                if (navigator.share) {
+                    try {
+                        await navigator.share(shareData);
+                    } catch (err) {
+                        console.log('Compartilhamento cancelado ou falhou:', err);
+                    }
+                } else {
+                    // Fallback to copy link if native share isn't supported
+                    if (copyLinkBtn) {
+                        copyLinkBtn.click();
+                    }
+                }
+            });
+        }
     }
 
     // Dynamic Audio Player with Crossfade & Playlist
