@@ -81,7 +81,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Get the deployment URL for QR Code & Clipboard copy
     let currentUrl = window.location.href;
     if (currentUrl.startsWith('file:') || currentUrl.includes('localhost') || currentUrl.includes('127.0.0.1')) {
-        currentUrl = 'https://bielicoman.github.io/DilsonCastro.links/';
+        currentUrl = 'https://dilsoncastro-links.vercel.app/';
     }
 
     // Preload QR Code dynamically on load so it displays instantly when requested
