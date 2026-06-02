@@ -192,9 +192,9 @@ body {
 .link-btn {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     width: 100%;
-    padding: 18px 24px;
+    padding: 18px 24px 18px 64px;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 16px;
@@ -253,6 +253,7 @@ body {
     font-size: 0.9rem;
     color: var(--text-secondary);
     padding: 10px;
+    justify-content: center;
 }
 .secondary-btn:hover {
     background: transparent;
@@ -388,7 +389,7 @@ body {
     }
     
     .link-btn {
-        padding: 16px 20px;
+        padding: 16px 20px 16px 56px;
         font-size: 0.95rem;
     }
     
