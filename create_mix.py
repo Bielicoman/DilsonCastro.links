@@ -1,43 +1,29 @@
 import os
 import subprocess
+import time
 
-# Output file
-mix_file = "IMAGENS/mix.mp3"
-
-if os.path.exists(mix_file):
-    os.remove(mix_file)
-
-# Queries to download
 queries = [
-    "ytsearch1:Dilson Castro Modo Poderoso",
-    "ytsearch1:Dilson Castro Tudo Pode Fazer",
-    "ytsearch1:Dilson Castro Eu me rendo"
+    ("ytsearch1:Dilson Castro Santo pra Sempre", 207, 53),
+    ("ytsearch1:Dilson Castro Clamo Jesus", 222, 26),
+    ("ytsearch1:Dilson Castro Meu milagre sou eu", 193, 35),
+    ("ytsearch1:Dilson Castro É ELE", 330, 53),
+    ("ytsearch1:Dilson Castro Super Medley DBV", 311, 26)
 ]
 
-# Download audio
-for i, q in enumerate(queries):
+for i, (q, start, duration) in enumerate(queries):
+    out = f"IMAGENS/song{i+1}.%(ext)s"
     print(f"Downloading {q}...")
-    out = f"IMAGENS/song{i}.%(ext)s"
-    cmd = f'yt-dlp -x --audio-format mp3 -o "{out}" "{q}"'
-    subprocess.run(cmd, shell=True)
+    subprocess.run(f'yt-dlp -x --audio-format mp3 -o "{out}" "{q}"', shell=True)
+    print(f"Trimming clip {i+1}...")
+    subprocess.run(f'ffmpeg -y -i "IMAGENS/song{i+1}.mp3" -ss {start} -t {duration} -c copy "IMAGENS/clip{i+1}.mp3"', shell=True)
 
-# Trim 20 seconds from each song starting at 1:15 (to catch chorus usually)
-for i in range(3):
-    print(f"Trimming song {i}...")
-    cmd = f'ffmpeg -y -i "IMAGENS/song{i}.mp3" -ss 00:01:15 -t 20 -c copy "IMAGENS/clip{i}.mp3"'
-    subprocess.run(cmd, shell=True)
+print("Attempting to clean up full songs...")
+time.sleep(2)
+for i in range(5):
+    try:
+        if os.path.exists(f"IMAGENS/song{i+1}.mp3"):
+            os.remove(f"IMAGENS/song{i+1}.mp3")
+    except Exception as e:
+        print(f"Could not remove song{i+1}.mp3: {e}")
 
-# Crossfade the 3 clips
-print("Crossfading clips...")
-cmd_mix = (
-    'ffmpeg -y -i "IMAGENS/clip0.mp3" -i "IMAGENS/clip1.mp3" -i "IMAGENS/clip2.mp3" '
-    '-filter_complex "[0:a][1:a]acrossfade=d=4[a01];[a01][2:a]acrossfade=d=4[out]" -map "[out]" "IMAGENS/mix.mp3"'
-)
-subprocess.run(cmd_mix, shell=True)
-
-# Cleanup
-for i in range(3):
-    if os.path.exists(f"IMAGENS/song{i}.mp3"): os.remove(f"IMAGENS/song{i}.mp3")
-    if os.path.exists(f"IMAGENS/clip{i}.mp3"): os.remove(f"IMAGENS/clip{i}.mp3")
-
-print("Mix completed successfully!")
+print("All clips generated successfully!")

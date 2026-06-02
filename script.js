@@ -98,49 +98,128 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Audio Fade Logic
+    // Dynamic Audio Player with Crossfade & Playlist
     const audioToggleBtn = document.getElementById('audio-toggle-btn');
-    const bgAudio = document.getElementById('bg-audio');
+    const audio1 = document.getElementById('audio1');
+    const audio2 = document.getElementById('audio2');
     
-    if (audioToggleBtn && bgAudio) {
+    if (audioToggleBtn && audio1 && audio2) {
         let isPlaying = false;
-        let fadeInterval;
+        let tracks = [
+            'IMAGENS/clip1.mp3',
+            'IMAGENS/clip2.mp3',
+            'IMAGENS/clip3.mp3',
+            'IMAGENS/clip4.mp3',
+            'IMAGENS/clip5.mp3'
+        ];
+        
+        // Randomize playlist on load
+        tracks = tracks.sort(() => Math.random() - 0.5);
+        
+        let currentTrackIndex = 0;
+        let isAudio1Active = true;
+        let fadeIntervals = [];
 
-        const fadeAudio = (targetVolume, duration = 1500) => {
-            clearInterval(fadeInterval);
+        // Preload first track
+        audio1.src = tracks[0];
+        
+        const fadeAudio = (audioObj, startVol, endVol, duration) => {
             const steps = 30;
             const stepTime = duration / steps;
-            const volumeStep = (targetVolume - bgAudio.volume) / steps;
+            const volumeStep = (endVol - startVol) / steps;
+            audioObj.volume = startVol;
 
-            fadeInterval = setInterval(() => {
-                let newVolume = bgAudio.volume + volumeStep;
+            let currentStep = 0;
+            let interval = setInterval(() => {
+                currentStep++;
+                let newVolume = startVol + (volumeStep * currentStep);
+                newVolume = Math.max(0, Math.min(1, newVolume));
+                audioObj.volume = newVolume;
                 
-                // Tratar limites para não exceder
-                if ((volumeStep > 0 && newVolume >= targetVolume) || (volumeStep < 0 && newVolume <= targetVolume)) {
-                    bgAudio.volume = targetVolume;
-                    clearInterval(fadeInterval);
-                    if (targetVolume === 0) {
-                        bgAudio.pause();
+                if (currentStep >= steps) {
+                    clearInterval(interval);
+                    if (endVol === 0) {
+                        audioObj.pause();
                     }
-                } else {
-                    // Evitar valores fora do range
-                    bgAudio.volume = Math.max(0, Math.min(1, newVolume));
                 }
             }, stepTime);
+            fadeIntervals.push(interval);
         };
+
+        const clearFades = () => {
+            fadeIntervals.forEach(clearInterval);
+            fadeIntervals = [];
+        };
+
+        const checkTimeAndCrossfade = (e) => {
+            if (!isPlaying) return;
+            const currentAudio = e.target;
+            const nextAudio = isAudio1Active ? audio2 : audio1;
+            const crossfadeTime = 2000;
+            
+            // Check if we are in the last 2 seconds of the track
+            if (currentAudio.duration && currentAudio.duration - currentAudio.currentTime <= crossfadeTime / 1000) {
+                // Remove listener to prevent multiple triggers
+                currentAudio.removeEventListener('timeupdate', checkTimeAndCrossfade);
+                
+                currentTrackIndex++;
+                let isLooping = false;
+                
+                if (currentTrackIndex >= tracks.length) {
+                    currentTrackIndex = 0;
+                    isLooping = true;
+                }
+                
+                nextAudio.src = tracks[currentTrackIndex];
+                
+                if (isLooping) {
+                    // Loop behavior: Fade out current to 0, wait, fade in next
+                    fadeAudio(currentAudio, currentAudio.volume, 0, crossfadeTime);
+                    setTimeout(() => {
+                        if(!isPlaying) return;
+                        nextAudio.play();
+                        fadeAudio(nextAudio, 0, 0.5, crossfadeTime);
+                        isAudio1Active = !isAudio1Active;
+                        nextAudio.addEventListener('timeupdate', checkTimeAndCrossfade);
+                    }, crossfadeTime);
+                } else {
+                    // Crossfade behavior: Next audio plays while current fades out
+                    nextAudio.play().then(() => {
+                        fadeAudio(currentAudio, currentAudio.volume, 0, crossfadeTime);
+                        fadeAudio(nextAudio, 0, 0.5, crossfadeTime);
+                        isAudio1Active = !isAudio1Active;
+                        nextAudio.addEventListener('timeupdate', checkTimeAndCrossfade);
+                    }).catch(err => console.log(err));
+                }
+            }
+        };
+
+        audio1.addEventListener('timeupdate', checkTimeAndCrossfade);
+        audio2.addEventListener('timeupdate', checkTimeAndCrossfade);
 
         audioToggleBtn.addEventListener('click', () => {
             isPlaying = !isPlaying;
+            clearFades();
+            
+            const currentAudio = isAudio1Active ? audio1 : audio2;
+            const otherAudio = isAudio1Active ? audio2 : audio1;
+            
             if (isPlaying) {
+                // Unlock both audio elements for iOS/Mobile browsers
+                audio1.play().then(() => { if(!isAudio1Active) audio1.pause(); }).catch(()=>{});
+                audio2.play().then(() => { if(isAudio1Active) audio2.pause(); }).catch(()=>{});
+                
                 audioToggleBtn.innerHTML = '<i class="fas fa-volume-high"></i>';
                 audioToggleBtn.classList.add('playing');
-                bgAudio.volume = 0; // Começa no 0
-                bgAudio.play().catch(e => console.log('Autoplay block:', e));
-                fadeAudio(0.5, 2000); // Fade in até 50% de volume em 2 segundos
+                currentAudio.play();
+                fadeAudio(currentAudio, currentAudio.volume || 0, 0.5, 1500);
             } else {
                 audioToggleBtn.innerHTML = '<i class="fas fa-volume-xmark"></i>';
                 audioToggleBtn.classList.remove('playing');
-                fadeAudio(0, 1500); // Fade out suavemente em 1.5 segundos
+                fadeAudio(currentAudio, currentAudio.volume, 0, 1500);
+                if (otherAudio.volume > 0 && !otherAudio.paused) {
+                    fadeAudio(otherAudio, otherAudio.volume, 0, 1500);
+                }
             }
         });
     }
